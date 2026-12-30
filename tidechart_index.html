@@ -75,7 +75,18 @@
       background: var(--bg-canvas);
       overflow-y: auto;
       height: 100vh;
-      padding: 1rem 1.25rem 2rem;
+      padding: 0 1.25rem 2rem;
+    }
+
+    .calendar-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 13, 24, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 1rem 0 0.55rem;
+      margin-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .card {
@@ -90,7 +101,7 @@
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 0.35rem;
       position: sticky;
-      top: 0;
+      top: 66px;
       z-index: 20;
       background: rgba(6, 13, 24, 0.94);
       backdrop-filter: blur(8px);
@@ -251,28 +262,6 @@
       opacity: 1;
     }
 
-    .cell-hover-popover {
-      position: fixed;
-      z-index: 60;
-      min-width: 196px;
-      max-width: 260px;
-      background: rgba(6, 13, 24, 0.96);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 0.6rem;
-      padding: 0.5rem 0.65rem;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.12s ease, transform 0.12s ease;
-    }
-
-    .cell-hover-popover.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Compact inline labels shown only while hovering a day cell */
     .day-cell .cell-point-label {
       opacity: 0;
       transition: opacity 0.12s ease;
@@ -361,14 +350,7 @@
               <div id="selectedMetaCaption" class="text-[11px] text-slate-400"></div>
             </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button
-              id="todayBtn"
-              type="button"
-              class="px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/40 hover:bg-sky-500/25 transition"
-            >
-              Today
-            </button>
+          <div class="flex items-center gap-1.5 flex-wrap">
             <span
               id="selectedSourceLabel"
               class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-slate-800 text-slate-300 border border-slate-700"
@@ -377,6 +359,8 @@
             </span>
           </div>
         </div>
+
+        <div id="sunriseLowStatus" class="text-[11px] text-slate-400 min-h-[1rem]"></div>
 
         <div id="detailChartWrap" class="detail-chart-wrap">
           <div id="scrubTooltip" class="scrub-tooltip"></div>
@@ -460,6 +444,10 @@
           <span>Cosine-interpolated tide curve</span>
         </div>
         <div class="flex items-center gap-2">
+          <span class="inline-block w-4 h-2 rounded-sm bg-gradient-to-b from-orange-500/45 to-red-500/15 border-b border-red-500"></span>
+          <span>Negative tide (below 0.0 ft MLLW)</span>
+        </div>
+        <div class="flex items-center gap-2">
           <span class="inline-block w-3 border-t border-dashed border-yellow-400"></span>
           <span>Sunrise / Sunset &amp; Today marker</span>
         </div>
@@ -468,7 +456,7 @@
 
     <!-- Right Calendar Pane -->
     <main class="right-pane" id="calendarScroll">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="calendar-topbar flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="calendarHeading" class="text-base font-semibold text-slate-100">
             2026 Tide Calendar
@@ -478,6 +466,29 @@
           </p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button
+            id="todayBtn"
+            type="button"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/40 hover:bg-sky-500/25 transition"
+          >
+            Today
+          </button>
+          <button
+            id="sunriseLowBtn"
+            type="button"
+            title="Jump to the next date with a Low tide under 0.5 ft within 2 hours of sunrise"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-amber-500/15 text-amber-200 border border-amber-400/40 hover:bg-amber-500/25 transition"
+          >
+            Next Sunrise Low Tide
+          </button>
+          <button
+            id="nextNegTideBtn"
+            type="button"
+            title="Jump to the next date with a tide below 0.0 ft MLLW"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-md bg-red-500/15 text-red-300 border border-red-400/40 hover:bg-red-500/25 transition"
+          >
+            Next Negative Tide
+          </button>
           <select
             id="monthJump"
             aria-label="Jump to month"
@@ -528,7 +539,7 @@
           <li><strong class="text-slate-200">Select a day:</strong> Click or press Enter/Space on any calendar cell to load its blown-up tide curve, extremes, and sky times.</li>
           <li><strong class="text-slate-200">Hover labels:</strong> Hover over a date cell to reveal compact time/height labels on its high and low tide dots.</li>
           <li><strong class="text-slate-200">Scrub the chart:</strong> Move or drag across the detail chart to interpolate tide height at any minute of the day.</li>
-          <li><strong class="text-slate-200">Navigate:</strong> Use the month dropdown to jump months, <strong class="text-slate-200">Today</strong> to return to the current date, or <strong class="text-slate-200">Load &lt;Year&gt;</strong> at the bottom of a year to fetch the next year.</li>
+          <li><strong class="text-slate-200">Navigate:</strong> Use <strong class="text-slate-200">Next Sunrise Low Tide</strong> to jump to the next day with a low tide within ±2 hours of sunrise, the month dropdown to jump months, <strong class="text-slate-200">Today</strong> to return to the current date, or <strong class="text-slate-200">Load &lt;Year&gt;</strong> at the bottom of a year to fetch the next year.</li>
         </ul>
       </section>
 
@@ -537,8 +548,8 @@
         <ul class="list-disc pl-4 space-y-1 text-slate-400 leading-relaxed">
           <li><strong class="text-slate-200">NOAA CO-OPS Predictions API:</strong> Fetches high/low tide predictions for station <code class="text-sky-300">1614465</code> in three seasonal chunks (<code class="text-slate-300">0101–0430</code>, <code class="text-slate-300">0501–0831</code>, <code class="text-slate-300">0901–1231</code>).</li>
           <li><strong class="text-slate-200">USNO Moon Phases API:</strong> Fetches yearly lunar quarter events (<code class="text-slate-300">aa.usno.navy.mil/api/moon/phases/year</code>) and interpolates daily phase &amp; illumination.</li>
-          <li><strong class="text-slate-200">Load timing:</strong> Initial data loads on page open for the current year; additional years are fetched on demand when you click <strong class="text-slate-200">Load &lt;Year&gt;</strong> or select a date in an unloaded year.</li>
-          <li><strong class="text-slate-200">Approximations (~):</strong> Values prefixed with <code class="text-slate-300">~</code> are locally calculated (sun/twilight times, approximate moonrise/moonset, or harmonic fallback tides if an API request fails).</li>
+          <li><strong class="text-slate-200">Caching &amp; Load timing:</strong> Initial data loads on page open for the current year and is cached in <code class="text-slate-300">localStorage</code> so reloads reuse saved data without re-fetching. Additional years are fetched on demand when you click <strong class="text-slate-200">Load &lt;Year&gt;</strong> or select a date in an unloaded year.</li>
+          <li><strong class="text-slate-200">Fallback (~):</strong> If NOAA or USNO fails or returns no data for a date, the app falls back to locally calculated harmonic tides or synodic moon phases so the calendar still renders.</li>
         </ul>
       </section>
 
@@ -562,10 +573,11 @@
     (function () {
       "use strict";
 
-      // Station constants
       const STATION_ID = "1614465";
       const LAT = 20.79;
       const LNG = -156.995;
+      const CACHE_VERSION = "v1";
+      const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 180;
       const MONTH_NAMES = [
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
@@ -587,11 +599,52 @@
         { h: 24, label: "12a" }
       ];
 
-      // DOM references
+      function readCache(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return null;
+          if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+            localStorage.removeItem(key);
+            return null;
+          }
+          return parsed.data ?? null;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeCache(key, data) {
+        try {
+          localStorage.setItem(
+            key,
+            JSON.stringify({
+              savedAt: Date.now(),
+              expiresAt: Date.now() + CACHE_TTL_MS,
+              data
+            })
+          );
+        } catch (err) {
+          console.warn("Cache write skipped:", key, err);
+        }
+      }
+
+      function getNoaaCacheKey(year, beginMd, endMd) {
+        return `lanai_tide_${CACHE_VERSION}_noaa_${STATION_ID}_${year}_${beginMd}_${endMd}`;
+      }
+
+      function getUsnoCacheKey(year) {
+        return `lanai_tide_${CACHE_VERSION}_usno_${year}`;
+      }
+
       const paneTitle = document.getElementById("paneTitle");
       const calendarHeading = document.getElementById("calendarHeading");
       const statusMessage = document.getElementById("statusMessage");
       const monthJump = document.getElementById("monthJump");
+      const sunriseLowBtn = document.getElementById("sunriseLowBtn");
+      const nextNegTideBtn = document.getElementById("nextNegTideBtn");
+      const sunriseLowStatus = document.getElementById("sunriseLowStatus");
       const todayBtn = document.getElementById("todayBtn");
       const selectedDateLabel = document.getElementById("selectedDateLabel");
       const selectedMoonBadge = document.getElementById("selectedMoonBadge");
@@ -607,18 +660,16 @@
       const infoModalBackdrop = document.getElementById("infoModalBackdrop");
       const closeInfoBtn = document.getElementById("closeInfoBtn");
 
-      // State caches
       const nowDate = new Date();
       const INITIAL_YEAR = nowDate.getFullYear();
       const loadedYears = new Set();
-      const TIDE_EXTREMA = new Map(); // key: YYYY-MM-DD -> { source, points: [{ hour, type, value }] }
-      const MOON_BY_DATE = new Map(); // key: YYYY-MM-DD -> { phase, illumination, name, source }
-      const MOON_SOURCE_BY_YEAR = new Map(); // year -> "USNO API" | "Calculated"
+      const TIDE_EXTREMA = new Map();
+      const MOON_BY_DATE = new Map();
+      const MOON_SOURCE_BY_YEAR = new Map();
 
       let activeYears = [INITIAL_YEAR];
       let selectedKey = toDateKey(INITIAL_YEAR, nowDate.getMonth() + 1, nowDate.getDate());
-
-      // Scrub state for blown-up chart
+      let highlightedLowPoint = null;
       let currentDetailContext = null;
 
       function toDateKey(year, month, day) {
@@ -633,6 +684,12 @@
       function getTodayKey() {
         const d = new Date();
         return toDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+
+      function addDaysToKey(key, deltaDays) {
+        const { year, month, day } = parseDateKey(key);
+        const dt = new Date(Date.UTC(year, month - 1, day) + deltaDays * 86400000);
+        return toDateKey(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
       }
 
       function getCurrentHours() {
@@ -660,7 +717,6 @@
         return mins === 0 ? `${h12}${suffix}` : `${h12}:${String(mins).padStart(2, "0")}${suffix}`;
       }
 
-      // Local sun times calculation (HST / LST ~ UTC-10)
       function getSunTimesLST(year, month, day) {
         const dayOfYear = Math.floor(
           (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 86400000
@@ -682,7 +738,7 @@
           0.002697 * Math.cos(3 * gamma) +
           0.00148 * Math.sin(3 * gamma);
         const latRad = LAT * Math.PI / 180;
-        const lonOffsetHours = -10; // HST / LST
+        const lonOffsetHours = -10;
         const solarNoonMin = 720 - 4 * (LNG - lonOffsetHours * 15) - eqTime;
 
         function calcHourForZenith(zenithDeg) {
@@ -699,7 +755,7 @@
         }
 
         const sun = calcHourForZenith(90.833);
-        const civil = calcHourForZenith(96.0); // Civil twilight: First Light / Last Light
+        const civil = calcHourForZenith(96.0);
 
         return {
           sunriseHour: sun.rise,
@@ -720,14 +776,12 @@
         return "Waning Crescent";
       }
 
-      // Approximate local moonrise/moonset hours (LST) derived from lunar phase & solar transit
       function getApproxMoonTimesLST(year, month, day) {
         const moon = getMoonForDate(year, month, day);
         const sun = getSunTimesLST(year, month, day);
         const solarNoon = (sun.sunriseHour + sun.sunsetHour) / 2;
-        // Moon transits ~phase * 24h after solar noon (wrapped to 0..24)
         const transitHour = (((solarNoon + moon.phase * 24) % 24) + 24) % 24;
-        const halfSpan = 6.2; // ~12.4h typical above-horizon window
+        const halfSpan = 6.2;
         const riseHour = (((transitHour - halfSpan) % 24) + 24) % 24;
         const setHour = (((transitHour + halfSpan) % 24) + 24) % 24;
         return { riseHour, setHour, transitHour };
@@ -743,7 +797,6 @@
         return fallback;
       }
 
-      // Synodic lunar phase fallback (reference New Moon: Jan 6, 2000 18:14 UTC)
       function computeLocalMoonPhase(year, month, day) {
         const synodicDays = 29.53058867;
         const refJd = Date.UTC(2000, 0, 6, 18, 14, 0) / 86400000;
@@ -775,7 +828,6 @@
         `;
       }
 
-      // Harmonic fallback tide generator
       function generateHarmonicDay(year, month, day) {
         const dayOfYear = Math.floor(
           (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 86400000
@@ -809,8 +861,13 @@
         ];
       }
 
-      // Fetch NOAA CO-OPS high/low predictions in chunks
       async function fetchNoaaYearChunk(year, beginMd, endMd) {
+        const cacheKey = getNoaaCacheKey(year, beginMd, endMd);
+        const cached = readCache(cacheKey);
+        if (Array.isArray(cached) && cached.length > 0) {
+          return cached;
+        }
+
         const url =
           `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter` +
           `?product=predictions&application=LanaiTideCalendar` +
@@ -822,11 +879,17 @@
         if (!data || !Array.isArray(data.predictions)) {
           throw new Error("Invalid NOAA response");
         }
+        writeCache(cacheKey, data.predictions);
         return data.predictions;
       }
 
-      // Fetch USNO yearly moon phases (with safe fallback)
       async function fetchUsnoMoonPhasesYear(year) {
+        const cacheKey = getUsnoCacheKey(year);
+        const cached = readCache(cacheKey);
+        if (Array.isArray(cached) && cached.length > 0) {
+          return cached;
+        }
+
         const url = `https://aa.usno.navy.mil/api/moon/phases/year?year=${year}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`USNO HTTP ${res.status}`);
@@ -834,6 +897,7 @@
         if (!data || !Array.isArray(data.phasedata)) {
           throw new Error("Invalid USNO response");
         }
+        writeCache(cacheKey, data.phasedata);
         return data.phasedata;
       }
 
@@ -985,13 +1049,11 @@
         }
       }
 
-      // Cosine interpolation across a day's tide extremes + neighbors
       function sampleDayCurve(year, month, day, hour) {
         const key = toDateKey(year, month, day);
         const entry = TIDE_EXTREMA.get(key);
         const pts = entry && entry.points.length ? entry.points : generateHarmonicDay(year, month, day);
 
-        // Neighbor anchors for smooth boundary cosine interpolation
         const prevDt = new Date(Date.UTC(year, month - 1, day) - 86400000);
         const nextDt = new Date(Date.UTC(year, month - 1, day) + 86400000);
         const prevKey = toDateKey(prevDt.getUTCFullYear(), prevDt.getUTCMonth() + 1, prevDt.getUTCDate());
@@ -1035,6 +1097,104 @@
         return left.value + (right.value - left.value) * mu;
       }
 
+      function findNearestSunriseLowTide(year, month, day) {
+        const key = toDateKey(year, month, day);
+        const entry = TIDE_EXTREMA.get(key);
+        const pts = entry && entry.points.length ? entry.points : generateHarmonicDay(year, month, day);
+        const sun = getSunTimesLST(year, month, day);
+        const sunriseHr = sun.sunriseHour;
+
+        let best = null;
+        for (const p of pts) {
+          if (p.type !== "L" || p.value >= 0.5) continue;
+          const diff = Math.abs(p.hour - sunriseHr);
+          if (diff <= 2.0) {
+            if (!best || diff < best.diffHours) {
+              best = { hour: p.hour, value: p.value, diffHours: diff };
+            }
+          }
+        }
+        return { match: best, sunriseHour: sunriseHr };
+      }
+
+      async function findNextSunriseLowTideFrom(startKey) {
+        const { year, month, day } = parseDateKey(startKey);
+        const startMs = Date.UTC(year, month - 1, day);
+        const maxDays = 365;
+
+        for (let offset = 0; offset <= maxDays; offset++) {
+          const dt = new Date(startMs + offset * 86400000);
+          const y = dt.getUTCFullYear();
+          const m = dt.getUTCMonth() + 1;
+          const d = dt.getUTCDate();
+          const key = toDateKey(y, m, d);
+
+          if (!loadedYears.has(y)) {
+            await loadYearData(y);
+            if (!activeYears.includes(y)) {
+              activeYears.push(y);
+              activeYears.sort((a, b) => a - b);
+            }
+          }
+
+          const { match, sunriseHour } = findNearestSunriseLowTide(y, m, d);
+          if (match) {
+            return { key, year: y, month: m, day: d, match, sunriseHour };
+          }
+        }
+        return null;
+      }
+
+      async function findNextNegativeTideFrom(startKey) {
+        const { year, month, day } = parseDateKey(startKey);
+        const startMs = Date.UTC(year, month - 1, day);
+        const maxDays = 365 * 2;
+
+        for (let offset = 0; offset <= maxDays; offset++) {
+          const dt = new Date(startMs + offset * 86400000);
+          const y = dt.getUTCFullYear();
+          const m = dt.getUTCMonth() + 1;
+          const d = dt.getUTCDate();
+          const key = toDateKey(y, m, d);
+
+          if (!loadedYears.has(y)) {
+            await loadYearData(y);
+            if (!activeYears.includes(y)) {
+              activeYears.push(y);
+              activeYears.sort((a, b) => a - b);
+            }
+          }
+
+          const entry = TIDE_EXTREMA.get(key);
+          const pts = entry && entry.points.length ? entry.points : generateHarmonicDay(y, m, d);
+          let lowest = null;
+          for (const p of pts) {
+            if (p.value < 0 && (!lowest || p.value < lowest.value)) {
+              lowest = { hour: p.hour, value: p.value, type: p.type };
+            }
+          }
+          if (lowest) {
+            return { key, year: y, month: m, day: d, match: lowest };
+          }
+        }
+        return null;
+      }
+
+      function scrollToDateCell(key) {
+        const cell = document.querySelector(`.day-cell[data-date-key="${key}"]`);
+        if (cell && calendarScroll) {
+          cell.scrollIntoView({ behavior: "smooth", block: "center" });
+          return true;
+        }
+        const { year, month } = parseDateKey(key);
+        const sec = document.getElementById(`month-${year}-${String(month).padStart(2, "0")}`);
+        if (sec && calendarScroll) {
+          sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          return true;
+        }
+        return false;
+      }
+
       function buildCellSvg(year, month, day, isToday) {
         const key = toDateKey(year, month, day);
         const entry = TIDE_EXTREMA.get(key);
@@ -1062,10 +1222,12 @@
         const moonRiseX = xOf(Math.max(0, Math.min(24, moonTimes.riseHour)));
         const moonSetX = xOf(Math.max(0, Math.min(24, moonTimes.setHour)));
         const clipId = `cellClip-${key}`;
+        const negClipId = `cellNegClip-${key}`;
         const nightGradId = `cellNightGrad-${key}`;
         const dayGradId = `cellDayGrad-${key}`;
         const dayBandId = `cellDayBand-${key}`;
         const moonBandId = `cellMoonBand-${key}`;
+        const negGradId = `cellNegGrad-${key}`;
 
         const moonBandSvg = moonTimes.riseHour <= moonTimes.setHour
           ? `<rect x="${moonRiseX.toFixed(1)}" y="${padT}" width="${Math.max(0, moonSetX - moonRiseX).toFixed(1)}" height="${plotH}" fill="url(#${moonBandId})" />`
@@ -1109,7 +1271,6 @@
           <line x1="${sunsetX.toFixed(1)}" y1="${padT}" x2="${sunsetX.toFixed(1)}" y2="${h}" stroke="#facc15" stroke-width="0.9" stroke-dasharray="2,2" opacity="0.7" />
         `;
 
-        // Unlabeled gridlines inside each date cell: 3-hour x-axis, 0.5-ft y-axis
         const xGridLines = [3, 6, 9, 12, 15, 18, 21]
           .map((hr) => {
             const x = xOf(hr).toFixed(1);
@@ -1121,8 +1282,10 @@
         const yGridLines = [-0.5, 0, 0.5, 1.0, 1.5, 2.0, 2.5]
           .map((val) => {
             const y = yOf(val).toFixed(1);
-            const opacity = Math.abs(val) < 0.01 ? "0.24" : "0.11";
-            return `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="rgba(148,163,184,${opacity})" stroke-width="0.7" />`;
+            const isMajorAxis = Math.abs(val) < 0.01 || Math.abs(val - 1) < 0.01 || Math.abs(val - 2) < 0.01;
+            const opacity = isMajorAxis ? "0.24" : "0.11";
+            const strokeWidth = isMajorAxis ? "1.1" : "0.7";
+            return `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="rgba(148,163,184,${opacity})" stroke-width="${strokeWidth}" />`;
           })
           .join("");
 
@@ -1147,8 +1310,15 @@
                 <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.14" />
                 <stop offset="100%" stop-color="#64748b" stop-opacity="0.04" />
               </linearGradient>
+              <linearGradient id="${negGradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.38" />
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.12" />
+              </linearGradient>
               <clipPath id="${clipId}">
                 <rect x="${sunriseX.toFixed(1)}" y="0" width="${Math.max(0, sunsetX - sunriseX).toFixed(1)}" height="${h}" />
+              </clipPath>
+              <clipPath id="${negClipId}">
+                <rect x="0" y="${zeroY.toFixed(1)}" width="${w}" height="${Math.max(0, h - zeroY).toFixed(1)}" />
               </clipPath>
             </defs>
             ${moonBandSvg}
@@ -1157,15 +1327,16 @@
             <line x1="0" y1="${zeroY.toFixed(1)}" x2="${w}" y2="${zeroY.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="0.8" />
             <path d="${areaD}" fill="url(#${nightGradId})" />
             <path d="${areaD}" fill="url(#${dayGradId})" clip-path="url(#${clipId})" />
+            <path d="${areaD}" fill="url(#${negGradId})" clip-path="url(#${negClipId})" />
             ${sunMarkers}
             <path d="${curveD}" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${curveD}" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${negClipId})" />
             ${pointsSvg}
             ${nowSvg}
           </svg>
         `;
       }
 
-      // Blown-up detail chart SVG builder (sets currentDetailContext for scrubbing)
       function buildDetailSvg(year, month, day, isToday) {
         const key = toDateKey(year, month, day);
         const entry = TIDE_EXTREMA.get(key);
@@ -1181,8 +1352,8 @@
 
         const vals = pts.map((p) => p.value);
         if (isToday) vals.push(sampleDayCurve(year, month, day, getCurrentHours()));
-        const minV = Math.min(-0.6, Math.floor((Math.min(...vals) - 0.2) * 5) / 5);
-        const maxV = Math.max(2.4, Math.ceil((Math.max(...vals) + 0.3) * 5) / 5);
+        const minV = Math.min(-0.5, Math.floor((Math.min(...vals) - 0.1) * 2) / 2);
+        const maxV = Math.max(2.5, Math.ceil((Math.max(...vals) + 0.1) * 2) / 2);
 
         const xOf = (hr) => pad.left + (Math.max(0, Math.min(24, hr)) / 24) * plotW;
         const yOf = (val) => pad.top + (1 - (val - minV) / (maxV - minV)) * plotH;
@@ -1197,9 +1368,9 @@
         const gridSvg = [
           ...yTicks.map((v) => {
             const y = yOf(v);
-            const isZero = Math.abs(v) < 0.01;
+            const isMajorAxis = Math.abs(v) < 0.01 || Math.abs(v - 1) < 0.01 || Math.abs(v - 2) < 0.01;
             return `
-              <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${(pad.left + plotW).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${isZero ? "rgba(148,163,184,0.42)" : "rgba(148,163,184,0.14)"}" stroke-width="${isZero ? "1.2" : "1"}" />
+              <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${(pad.left + plotW).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${isMajorAxis ? "rgba(148,163,184,0.42)" : "rgba(148,163,184,0.14)"}" stroke-width="${isMajorAxis ? "1.2" : "1"}" />
               <text x="${(pad.left - 8).toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="12.5" text-anchor="end">${v.toFixed(1)} ft</text>
             `;
           }),
@@ -1276,6 +1447,19 @@
           })
           .join("");
 
+        let highlightSvg = "";
+        if (highlightedLowPoint) {
+          const hx = xOf(highlightedLowPoint.hour);
+          const hy = yOf(highlightedLowPoint.value);
+          const winStartX = xOf(Math.max(0, sun.sunriseHour - 2));
+          const winWidth = Math.max(0, xOf(Math.min(24, sun.sunriseHour + 2)) - winStartX);
+          highlightSvg = `
+            <rect x="${winStartX.toFixed(1)}" y="${pad.top}" width="${winWidth.toFixed(1)}" height="${plotH}" fill="rgba(250,204,21,0.08)" stroke="rgba(250,204,21,0.35)" stroke-dasharray="3,3" />
+            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="10" fill="none" stroke="#fde047" stroke-width="2.2" />
+            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5" fill="#fde047" stroke="#060d18" stroke-width="1.5" />
+          `;
+        }
+
         let nowSvg = "";
         if (isToday) {
           const nowHr = getCurrentHours();
@@ -1310,8 +1494,15 @@
                 <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.16" />
                 <stop offset="100%" stop-color="#64748b" stop-opacity="0.05" />
               </linearGradient>
+              <linearGradient id="detailNegAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.08" />
+              </linearGradient>
               <clipPath id="detailDaylightClip">
                 <rect x="${sunriseX.toFixed(1)}" y="${pad.top}" width="${Math.max(0, sunsetX - sunriseX).toFixed(1)}" height="${plotH}" />
+              </clipPath>
+              <clipPath id="detailNegClip">
+                <rect x="${pad.left}" y="${zeroY.toFixed(1)}" width="${plotW}" height="${Math.max(0, (pad.top + plotH) - zeroY).toFixed(1)}" />
               </clipPath>
             </defs>
             ${gridSvg}
@@ -1319,10 +1510,13 @@
             <rect x="${sunriseX.toFixed(1)}" y="${pad.top}" width="${Math.max(0, sunsetX - sunriseX).toFixed(1)}" height="${plotH}" fill="url(#detailDaylightBandGrad)" />
             <path d="${areaD}" fill="url(#detailAreaNightGrad)" />
             <path d="${areaD}" fill="url(#detailAreaGrad)" clip-path="url(#detailDaylightClip)" />
+            <path d="${areaD}" fill="url(#detailNegAreaGrad)" clip-path="url(#detailNegClip)" />
             ${moonLines}
             ${sunLines}
             <path d="${curveD}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${curveD}" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#detailNegClip)" />
             ${pointsSvg}
+            ${highlightSvg}
             ${nowSvg}
             <g id="scrubLayer" style="display:none;">
               <line id="scrubLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="2,2" />
@@ -1360,7 +1554,7 @@
           const firstEntry = TIDE_EXTREMA.get(toDateKey(year, 1, 1));
           const tideSrc = firstEntry ? firstEntry.source : "Fallback";
           if (year === activeYears[activeYears.length - 1]) {
-            statusMessage.textContent = `Tides: ${tideSrc} · Moon phases: ${moonSrc} · Click any day to inspect.`;
+            statusMessage.textContent = `Tides: ${tideSrc} · Moon phases: ${moonSrc} · Cached locally · Click any day to inspect.`;
           }
 
           for (let month = 1; month <= 12; month++) {
@@ -1464,24 +1658,7 @@
             btn.disabled = true;
             btn.textContent = `Loading ${targetYear}...`;
             try {
-              // Explicitly request both NOAA tide data and USNO moon phase data for the next year
-              await Promise.all([
-                loadYearData(targetYear),
-                (async () => {
-                  try {
-                    const phases = await fetchUsnoMoonPhasesYear(targetYear);
-                    const ok = applyUsnoMoonPhases(targetYear, phases);
-                    if (!ok && !MOON_SOURCE_BY_YEAR.has(targetYear)) {
-                      MOON_SOURCE_BY_YEAR.set(targetYear, "Calculated");
-                    }
-                  } catch (err) {
-                    console.warn("USNO moon phase fetch for next year failed:", targetYear, err);
-                    if (!MOON_SOURCE_BY_YEAR.has(targetYear)) {
-                      MOON_SOURCE_BY_YEAR.set(targetYear, "Calculated");
-                    }
-                  }
-                })()
-              ]);
+              await loadYearData(targetYear);
               if (!activeYears.includes(targetYear)) {
                 activeYears.push(targetYear);
                 activeYears.sort((a, b) => a - b);
@@ -1537,7 +1714,6 @@
         const tidePrefix = isTideApi ? "" : "~";
         selectedSourceLabel.textContent = source;
 
-        // Keep tooltip element intact when rebuilding SVG
         const existingTooltip = scrubTooltip;
         detailChartWrap.innerHTML = buildDetailSvg(year, month, day, isToday);
         detailChartWrap.appendChild(existingTooltip);
@@ -1647,8 +1823,12 @@
         selectedPointsBody.innerHTML = pts
           .map((p) => {
             const isHigh = p.type === "H";
+            const isHighlighted =
+              highlightedLowPoint &&
+              !isHigh &&
+              Math.abs(p.hour - highlightedLowPoint.hour) < 0.001;
             return `
-              <tr>
+              <tr class="${isHighlighted ? "bg-amber-500/15" : ""}">
                 <td class="py-1.5 pr-2">
                   ${buildTypeIcon(isHigh ? "H" : "L")}
                 </td>
@@ -1707,13 +1887,19 @@
         if (target) target.classList.add("selected");
       }
 
-      async function selectDate(key, shouldScrollMonth) {
+      async function selectDate(key, shouldScrollMonth, options = {}) {
+        const preserveHighlight = Boolean(options.preserveHighlight);
+        const preserveStatus = Boolean(options.preserveStatus);
+        if (!preserveHighlight) highlightedLowPoint = null;
+        if (!preserveStatus && sunriseLowStatus) sunriseLowStatus.textContent = "";
+
         const { year, month } = parseDateKey(key);
+        const wasYearLoaded = loadedYears.has(year);
         if (!activeYears.includes(year)) {
           activeYears.push(year);
           activeYears.sort((a, b) => a - b);
         }
-        if (!loadedYears.has(year)) {
+        if (!wasYearLoaded) {
           statusMessage.textContent = `Fetching ${year} NOAA tide predictions & USNO moon phases...`;
           await loadYearData(year);
           selectedKey = key;
@@ -1730,14 +1916,14 @@
         }
 
         if (shouldScrollMonth) {
-          const sec = document.getElementById(`month-${jumpVal}`);
-          if (sec && calendarScroll) {
-            sec.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              scrollToDateCell(key);
+            });
+          });
         }
       }
 
-      // Interactive scrub handling on blown-up chart
       function handleScrubMove(clientX) {
         if (!currentDetailContext) return;
         const svg = document.getElementById("detailSvg");
@@ -1749,7 +1935,7 @@
         const rect = svg.getBoundingClientRect();
         if (rect.width <= 0) return;
 
-        const { year, month, day, width, pad, plotW, xOf, yOf } = currentDetailContext;
+        const { year, month, day, width, pad, plotW, yOf } = currentDetailContext;
         const viewX = ((clientX - rect.left) / rect.width) * width;
         const clampedX = Math.max(pad.left, Math.min(pad.left + plotW, viewX));
         const hour = ((clampedX - pad.left) / plotW) * 24;
@@ -1785,7 +1971,70 @@
       );
       detailChartWrap.addEventListener("touchend", handleScrubLeave);
 
-      // Controls
+      if (sunriseLowBtn) {
+        sunriseLowBtn.addEventListener("click", async () => {
+          sunriseLowBtn.disabled = true;
+          const prevLabel = sunriseLowBtn.textContent;
+          sunriseLowBtn.textContent = "Searching...";
+          try {
+            const startKey = addDaysToKey(selectedKey || getTodayKey(), 1);
+            const found = await findNextSunriseLowTideFrom(startKey);
+            if (!found) {
+              highlightedLowPoint = null;
+              if (sunriseLowStatus) {
+                sunriseLowStatus.textContent = "No low tide under 0.5 ft within ±2h of sunrise found in the next 365 days.";
+              }
+              updateSelectedPanel();
+              return;
+            }
+
+            highlightedLowPoint = found.match;
+            const deltaMins = Math.round(Math.abs(found.match.hour - found.sunriseHour) * 60);
+            const dir = found.match.hour < found.sunriseHour ? "before" : "after";
+            const statusHtml = `<span class="text-amber-300 font-medium">Next sunrise low: ${SHORT_MONTHS[found.month - 1]} ${found.day} at ${formatHoursTo12(found.match.hour)} (${found.match.value.toFixed(2)} ft)</span> · ${deltaMins}m ${dir} sunrise (~${formatHoursTo12(found.sunriseHour)})`;
+
+            await selectDate(found.key, true, { preserveHighlight: true, preserveStatus: true });
+            if (sunriseLowStatus) sunriseLowStatus.innerHTML = statusHtml;
+            updateSelectedPanel();
+            scrollToDateCell(found.key);
+          } finally {
+            sunriseLowBtn.disabled = false;
+            sunriseLowBtn.textContent = prevLabel;
+          }
+        });
+      }
+
+      if (nextNegTideBtn) {
+        nextNegTideBtn.addEventListener("click", async () => {
+          nextNegTideBtn.disabled = true;
+          const prevLabel = nextNegTideBtn.textContent;
+          nextNegTideBtn.textContent = "Searching...";
+          try {
+            const startKey = addDaysToKey(selectedKey || getTodayKey(), 1);
+            const found = await findNextNegativeTideFrom(startKey);
+            if (!found) {
+              highlightedLowPoint = null;
+              if (sunriseLowStatus) {
+                sunriseLowStatus.textContent = "No negative tide found in the next 2 years.";
+              }
+              updateSelectedPanel();
+              return;
+            }
+
+            highlightedLowPoint = null;
+            const statusHtml = `<span class="text-red-300 font-medium">Next negative tide: ${SHORT_MONTHS[found.month - 1]} ${found.day} at ${formatHoursTo12(found.match.hour)} (${found.match.value.toFixed(2)} ft MLLW)</span>`;
+
+            await selectDate(found.key, true, { preserveHighlight: false, preserveStatus: true });
+            if (sunriseLowStatus) sunriseLowStatus.innerHTML = statusHtml;
+            updateSelectedPanel();
+            scrollToDateCell(found.key);
+          } finally {
+            nextNegTideBtn.disabled = false;
+            nextNegTideBtn.textContent = prevLabel;
+          }
+        });
+      }
+
       todayBtn.addEventListener("click", () => {
         selectDate(getTodayKey(), true);
       });
@@ -1814,12 +2063,8 @@
         }
       }
 
-      if (infoBtn) {
-        infoBtn.addEventListener("click", openInfoModal);
-      }
-      if (closeInfoBtn) {
-        closeInfoBtn.addEventListener("click", closeInfoModal);
-      }
+      if (infoBtn) infoBtn.addEventListener("click", openInfoModal);
+      if (closeInfoBtn) closeInfoBtn.addEventListener("click", closeInfoModal);
       if (infoModalBackdrop) {
         infoModalBackdrop.addEventListener("click", (e) => {
           if (e.target === infoModalBackdrop) closeInfoModal();
@@ -1831,13 +2076,11 @@
         }
       });
 
-      // Boot
       (async function init() {
         try {
           await loadYearData(INITIAL_YEAR);
         } finally {
           renderCalendar();
-          // Auto-scroll the calendar pane to today's month on initial load
           const today = new Date();
           const todayMonthId = `month-${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
           const todayMonthEl = document.getElementById(todayMonthId);
